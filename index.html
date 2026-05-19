@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeVault - Voucher Codes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ffffff 0%, #f5f5f5 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1f1f1f 0%, #3a3a3a 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 36px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.8;
+            letter-spacing: 1px;
+        }
+
+        .content {
+            padding: 30px 20px;
+            min-height: 400px;
+        }
+
+        /* HOME SCREEN */
+        .home-screen {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .platform-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f8f8f8 0%, #f0f0f0 100%);
+            border: 2px solid #e0e0e0;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f1f1f;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .platform-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            background: linear-gradient(135deg, #ffffff 0%, #f5f5f5 100%);
+        }
+
+        .platform-btn:active {
+            transform: scale(0.95);
+        }
+
+        .platform-btn svg {
+            width: 28px;
+            height: 28px;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+        }
+
+        .platform-btn.amazon {
+            border-color: #FF9900;
+        }
+
+        .platform-btn.flipkart {
+            border-color: #1F40FB;
+        }
+
+        .platform-btn.playstore {
+            border-color: #34A853;
+        }
+
+        /* CODES SCREEN */
+        .codes-screen {
+            display: none;
+        }
+
+        .codes-screen.active {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: none;
+            border: none;
+            color: #1f1f1f;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 20px;
+            padding: 8px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: #f5f5f5;
+        }
+
+        .back-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .codes-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1f1f1f;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .codes-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .codes-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .codes-list::-webkit-scrollbar-track {
+            background: #f5f5f5;
+            border-radius: 10px;
+        }
+
+        .codes-list::-webkit-scrollbar-thumb {
+            background: #d0d0d0;
+            border-radius: 10px;
+        }
+
+        .code-card {
+            background: linear-gradient(135deg, #fafafa 0%, #f5f5f5 100%);
+            border: 1px solid #e8e8e8;
+            border-radius: 14px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .code-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+            background: linear-gradient(135deg, #ffffff 0%, #f8f8f8 100%);
+            border-color: #d0d0d0;
+        }
+
+        .code-card:active {
+            transform: translateY(-2px);
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .code-info {
+            flex: 1;
+        }
+
+        .code-label {
+            font-size: 12px;
+            color: #888888;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .code-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1f1f1f;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 1px;
+            word-break: break-all;
+        }
+
+        .copy-icon {
+            width: 24px;
+            height: 24px;
+            color: #888888;
+            transition: all 0.3s ease;
+        }
+
+        .copy-success {
+            animation: copyFlash 0.5s ease-out;
+        }
+
+        @keyframes copyFlash {
+            0% {
+                color: #4CAF50;
+                transform: scale(1.2);
+            }
+            100% {
+                color: #888888;
+                transform: scale(1);
+            }
+        }
+
+        .code-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #e8e8e8;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .detail-label {
+            font-size: 11px;
+            color: #888888;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .detail-value {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1f1f1f;
+        }
+
+        .discount-value {
+            color: #4CAF50;
+            font-weight: 700;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1f1f1f;
+            color: white;
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            animation: toastSlide 0.4s ease-out;
+            display: none;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        @keyframes toastSlide {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 480px) {
+            .container {
+                border-radius: 0;
+                min-height: 100vh;
+            }
+
+            .header {
+                padding: 35px 20px;
+            }
+
+            .header h1 {
+                font-size: 32px;
+            }
+
+            .platform-btn {
+                padding: 20px;
+                font-size: 16px;
+            }
+
+            .codes-title {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔐 CodeVault</h1>
+            <p>Get Premium Voucher Codes</p>
+        </div>
+
+        <div class="content">
+            <!-- HOME SCREEN -->
+            <div class="home-screen" id="homeScreen">
+                <button class="platform-btn amazon" onclick="showCodes('Amazon')">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M13.5 10.5L7.5 6M7.5 6H3v12h4.5m0-12l6 4.5m-6 4.5v6M19.5 10.5l-6-4.5m6 4.5v9m0-9l6-4.5M19.5 19.5H13.5m6-6h-6" stroke="#FF9900" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Amazon
+                </button>
+
+                <button class="platform-btn flipkart" onclick="showCodes('Flipkart')">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="3" y="3" width="7" height="7" stroke="#1F40FB" stroke-width="2" stroke-linejoin="round"/>
+                        <rect x="14" y="3" width="7" height="7" stroke="#1F40FB" stroke-width="2" stroke-linejoin="round"/>
+                        <rect x="3" y="14" width="7" height="7" stroke="#1F40FB" stroke-width="2" stroke-linejoin="round"/>
+                        <rect x="14" y="14" width="7" height="7" stroke="#1F40FB" stroke-width="2" stroke-linejoin="round"/>
+                    </svg>
+                    Flipkart
+                </button>
+
+                <button class="platform-btn playstore" onclick="showCodes('PlayStore')">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M4 3L20 12L4 21V3Z" fill="#34A853" stroke="#34A853" stroke-width="2" stroke-linejoin="round"/>
+                        <circle cx="8" cy="17" r="2" fill="#34A853"/>
+                    </svg>
+                    Play Store
+                </button>
+            </div>
+
+            <!-- CODES SCREEN -->
+            <div class="codes-screen" id="codesScreen">
+                <button class="back-btn" onclick="backHome()">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Back
+                </button>
+
+                <div class="codes-title" id="codesTitle">
+                    <span id="platformIcon"></span>
+                    <span id="platformName"></span>
+                </div>
+
+                <div class="codes-list" id="codesList"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">✓ Code copied to clipboard!</div>
+
+    <script>
+        // Random Code Generator
+        function generateCode(platform) {
+            const prefixes = {
+                'Amazon': 'AMZ',
+                'Flipkart': 'FK',
+                'PlayStore': 'PS'
+            };
+
+            const prefix = prefixes[platform] || 'CODE';
+            const randomCode = prefix + Math.random().toString(36).substring(2, 12).toUpperCase();
+            const randomPin = Math.floor(100000 + Math.random() * 900000).toString();
+            
+            const discounts = ['10% OFF', '15% OFF', '20% OFF', '25% OFF', '30% OFF', '₹100 OFF', '₹200 OFF', '₹500 OFF'];
+            const randomDiscount = discounts[Math.floor(Math.random() * discounts.length)];
+
+            return {
+                code: randomCode,
+                pin: randomPin,
+                discount: randomDiscount
+            };
+        }
+
+        // Generate 5 codes for each platform
+        function generateCodes(platform) {
+            const codes = [];
+            for (let i = 0; i < 5; i++) {
+                codes.push(generateCode(platform));
+            }
+            return codes;
+        }
+
+        // Show Codes Screen
+        function showCodes(platform) {
+            document.getElementById('homeScreen').style.display = 'none';
+            document.getElementById('codesScreen').classList.add('active');
+
+            const platformIcons = {
+                'Amazon': '🛍️',
+                'Flipkart': '🏪',
+                'PlayStore': '🎮'
+            };
+
+            document.getElementById('platformIcon').textContent = platformIcons[platform];
+            document.getElementById('platformName').textContent = platform + ' Codes';
+
+            const codes = generateCodes(platform);
+            const codesList = document.getElementById('codesList');
+            codesList.innerHTML = '';
+
+            codes.forEach((code, index) => {
+                const codeCard = document.createElement('div');
+                codeCard.className = 'code-card';
+                codeCard.innerHTML = `
+                    <div class="code-header">
+                        <div class="code-info">
+                            <div class="code-label">Voucher Code</div>
+                            <div class="code-value">${code.code}</div>
+                        </div>
+                        <svg class="copy-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M16 4H20C21.1 4 22 4.9 22 6V20C22 21.1 21.1 22 20 22H6C4.9 22 4 21.1 4 20V8C4 6.9 4.9 6 6 6H16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <rect x="6" y="2" width="10" height="4" rx="2" stroke="currentColor" stroke-width="2"/>
+                        </svg>
+                    </div>
+                    <div class="code-details">
+                        <div class="detail-item">
+                            <div class="detail-label">PIN</div>
+                            <div class="detail-value">${code.pin}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Discount</div>
+                            <div class="detail-value discount-value">${code.discount}</div>
+                        </div>
+                    </div>
+                `;
+
+                codeCard.addEventListener('click', () => {
+                    copyToClipboard(code.code, codeCard);
+                });
+
+                codesList.appendChild(codeCard);
+            });
+        }
+
+        // Copy to Clipboard
+        function copyToClipboard(text, element) {
+            navigator.clipboard.writeText(text).then(() => {
+                const copyIcon = element.querySelector('.copy-icon');
+                copyIcon.classList.add('copy-success');
+                setTimeout(() => {
+                    copyIcon.classList.remove('copy-success');
+                }, 500);
+
+                showToast();
+            });
+        }
+
+        // Show Toast Notification
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        // Back to Home
+        function backHome() {
+            document.getElementById('codesScreen').classList.remove('active');
+            document.getElementById('homeScreen').style.display = 'flex';
+        }
+    </script>
+</body>
+</html>
